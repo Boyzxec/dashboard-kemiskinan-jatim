@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kemiskinan Jawa Timur 2025</title>
+<meta name="description" content="Dashboard interaktif kemiskinan 38 kabupaten/kota di Jawa Timur Maret 2025.">
+<style>
+:root{color-scheme:light dark;--color-fg:#1f1e1d;--color-fg-muted:#63615b;--color-bg:#fff;--color-panel:#fff;--page:#f7f6f3;--color-border-line:#dedcd5;--cds-text-secondary:#5c5a54;--cds-chart-grid:#e6e4de;--cds-surface-popover:#fff;--cds-border:#cfcdc5;--c1:#2a6fbb;--c2:#d0683f;
+--cds-gap-xl:24px;--cds-gap-lg:16px;--cds-pad-lg:18px;--cds-radius:10px;--cds-font-size-caption:12px;--cds-font-size-body:15px;--cds-font-size-heading:19px;--cds-font-weight-medium:600;--cds-shadow-popover:0 4px 14px rgba(0,0,0,.14);--font-anthropic-sans:system-ui,-apple-system,"Segoe UI",sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif}
+@media (prefers-color-scheme:dark){:root{--color-fg:#efede8;--color-fg-muted:#aaa79f;--color-bg:#1c1b1a;--color-panel:#262523;--page:#1a1918;--color-border-line:#3b3936;--cds-text-secondary:#b8b5ad;--cds-chart-grid:#383633;--cds-surface-popover:#302e2c;--cds-border:#4a4844;--c1:#6ba5e7;--c2:#e58a63}}
+body{margin:0;background:var(--page)}
+.kjw{max-width:1120px;margin:0 auto;padding:28px 16px 48px;box-sizing:border-box}
+.dash-select{font:inherit;font-size:var(--cds-font-size-body);color:var(--color-fg);background-color:var(--color-bg);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:6px 8px}
+</style>
+<style>
+.kj{display:grid;gap:var(--cds-gap-xl);color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-body);line-height:1.5}
+.kj h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:32px;line-height:1.2;margin:0 0 8px;text-wrap:balance}
+.kj h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
+.kj p{margin:0;max-width:70ch}
+.kj .mut{color:var(--color-fg-muted)}
+.kj .kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--cds-gap-lg)}
+.kj .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cds-gap-lg);align-items:start}
+.kj .card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0;display:grid;gap:12px;align-content:start}
+.kj .kpi .card{gap:2px}
+.kj .big{font-family:var(--font-anthropic-serif);font-size:32px;line-height:1.2;font-variant-numeric:tabular-nums}
+.kj .ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end}
+.kj .ctl label{display:grid;gap:2px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);min-width:0;max-width:100%}
+.kj .ctl select,.kj .ctl input{max-width:100%}
+.kj .find{background-color:var(--color-bg);color:var(--color-fg);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:6px 10px;font:inherit;font-size:var(--cds-font-size-body);width:190px}
+.kj .box{position:relative;min-width:0}
+.kj .box svg{display:block;width:100%}
+.kj .box text{font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-caption);fill:var(--cds-text-secondary)}
+.kj .box text.on{fill:var(--color-fg);font-weight:600}
+.kj .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 10px;font-size:var(--cds-font-size-caption);white-space:pre-line;max-width:230px;z-index:2}
+.kj .leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.kj .leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.kj .leg .k1{background:var(--k1)}.kj .leg .k2{background:var(--k2)}
+.kj ol{margin:0;padding-left:1.3em;display:grid;gap:10px;max-width:75ch}
+.kj ol b,.kj .lead b{font-weight:600;font-variant-numeric:tabular-nums}
+.kj .scroll{overflow-x:auto}
+.kj table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.kj th,.kj td{padding:6px 10px;border-bottom:1px solid var(--color-border-line);text-align:right;white-space:nowrap}
+.kj th:first-child,.kj td:first-child,.kj th:nth-child(2),.kj td:nth-child(2){text-align:left}
+.kj th{font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted)}
+.kj summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+@container (max-width:760px){.kj .kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.kj .two{grid-template-columns:minmax(0,1fr)}.kj h1{font-size:26px}.kj .big{font-size:26px}}
+.kjw{container-type:inline-size}
+</style>
+</head>
+<body>
+<div class="kjw"><div class="kj" lang="id">
+<header>
+<h1 id="judul">Kemiskinan di 38 kabupaten/kota Jawa Timur, Maret 2025</h1>
+<p class="lead">Persentase penduduk miskin tertinggi ada di <b data-draw="maxn">—</b> (<b data-draw="max" data-source="ringkas" data-field="max" data-row="0">—</b>) dan terendah di <b data-draw="minn">—</b> (<b data-draw="min" data-source="ringkas" data-field="min" data-row="0">—</b>). Namun, penduduk miskin terbanyak justru ada di <b data-draw="jmln">—</b>.</p>
+</header>
+<section class="kpi">
+<div class="card" id="kpi-jumlah" data-embeddable><span class="mut">Penduduk miskin</span><span class="big" data-draw="juta" data-source="ringkas" data-field="prov_juta" data-row="0">—</span><span class="mut">se-Jawa Timur</span></div>
+<div class="card" id="kpi-persen" data-embeddable><span class="mut">Persentase provinsi</span><span class="big" data-draw="provp" data-source="ringkas" data-field="prov_persen" data-row="0">—</span><span class="mut">dari total penduduk</span></div>
+<div class="card" id="kpi-garis" data-embeddable><span class="mut">Garis kemiskinan</span><span class="big" data-draw="provg" data-source="ringkas" data-field="prov_garis" data-row="0">—</span><span class="mut">per orang per bulan</span></div>
+<div class="card" id="kpi-atas" data-embeddable><span class="mut">Di atas angka provinsi</span><span class="big" data-draw="atas" data-source="ringkas" data-field="di_atas" data-row="0">—</span><span class="mut">dari 38 daerah</span></div>
+</section>
+<section class="card" id="temuan">
+<h2>Temuan utama</h2>
+<ol>
+<li>Tiga persentase tertinggi, <b data-draw="top3">—</b>, semuanya di Pulau Madura. Empat kabupaten di Madura menampung <b data-draw="mad" data-source="ringkas" data-field="porsi_madura" data-row="0">—</b> penduduk miskin Jawa Timur.</li>
+<li>Persentase tinggi tidak selalu berarti jumlah terbanyak. <b data-draw="jmln">—</b> punya penduduk miskin terbanyak, <b data-draw="jml" data-source="ringkas" data-field="jml_max" data-row="0">—</b> orang, padahal persentasenya <b data-draw="jmlp" data-source="ringkas" data-field="jml_max_persen" data-row="0">—</b>, di bawah angka provinsi.</li>
+<li>Semua daerah yang melampaui angka provinsi adalah kabupaten. Rata-rata kabupaten <b data-draw="rkab" data-source="ringkas" data-field="rata_kab" data-row="0">—</b>, sedangkan kota <b data-draw="rkota" data-source="ringkas" data-field="rata_kota" data-row="0">—</b>.</li>
+<li>Daerah dengan garis kemiskinan lebih tinggi cenderung lebih rendah persentase miskinnya (korelasi <b data-draw="r1" data-source="ringkas" data-field="r_semua" data-row="0">—</b>). Namun, di antara kabupaten saja hubungannya sangat lemah (<b data-draw="r2" data-source="ringkas" data-field="r_kab" data-row="0">—</b>). Pola itu terutama mencerminkan perbedaan kota dan kabupaten.</li>
+</ol>
+</section>
+<section class="card" id="peringkat" data-embeddable>
+<h2>Peringkat daerah</h2>
+<div class="ctl">
+<label>Indikator<select class="dash-select" id="s-ind"><option value="persen">Persentase penduduk miskin (%)</option><option value="jumlah">Jumlah penduduk miskin (ribu)</option><option value="garis">Garis kemiskinan (ribu Rp)</option></select></label>
+<label>Wilayah<select class="dash-select" id="s-jen"><option value="">Semua</option><option>Kabupaten</option><option>Kota</option></select></label>
+<label>Urutan<select class="dash-select" id="s-urt"><option value="d">Tertinggi dulu</option><option value="a">Terendah dulu</option></select></label>
+<label>Sorot daerah<input class="find" id="s-cari" type="search" placeholder="Contoh: Malang"></label>
+</div>
+<div class="leg"><span><i class="k1"></i>Kabupaten</span><span><i class="k2"></i>Kota</span></div>
+<div class="box" data-draw="rank" data-source="daerah" style="min-height:760px"></div>
+</section>
+<div class="two">
+<section class="card" id="hubungan" data-embeddable>
+<h2>Hubungan antarindikator</h2>
+<div class="ctl"><label>Dibandingkan dengan persentase miskin<select class="dash-select" id="s-x"><option value="jumlah">Jumlah penduduk miskin (ribu)</option><option value="garis">Garis kemiskinan (ribu Rp)</option></select></label></div>
+<div class="leg"><span><i class="k1"></i>Kabupaten</span><span><i class="k2"></i>Kota</span></div>
+<div class="box" data-draw="scat" data-source="daerah" style="min-height:320px"></div>
+</section>
+<section class="card" id="banding" data-embeddable>
+<h2>Kabupaten dibanding kota</h2>
+<p class="mut">Setiap titik adalah satu daerah, garis tegak adalah rata-ratanya. Mengikuti indikator pada peringkat.</p>
+<div class="box" data-draw="strip" data-source="daerah" style="min-height:220px"></div>
+</section>
+</div>
+<details class="card" id="tabel"><summary>Tabel data lengkap</summary>
+<div class="scroll"><table data-source="data2025" data-row-key="wilayah"><thead><tr><th data-field="wilayah">Wilayah</th><th data-field="jenis">Jenis</th><th data-field="jumlah_miskin_ribu">Jumlah (ribu)</th><th data-field="persen_miskin">Persentase (%)</th><th data-field="garis_kemiskinan">Garis kemiskinan (Rp)</th></tr></thead><tbody data-draw="tbl"></tbody></table></div></details>
+<details class="card" id="catatan"><summary>Arti indikator, sumber, dan catatan</summary>
+<p><b>Penduduk miskin:</b> penduduk dengan rata-rata pengeluaran di bawah garis kemiskinan.</p>
+<p><b>Garis kemiskinan:</b> batas pengeluaran minimum, dalam rupiah per orang per bulan. Nilainya berbeda di setiap daerah.</p>
+<p>Rata-rata kabupaten dan kota adalah rata-rata sederhana, tidak ditimbang jumlah penduduk. Korelasi menunjukkan hubungan, bukan sebab-akibat. Data hanya satu periode, sehingga tidak menunjukkan tren.</p>
+<p><b>Sumber:</b> BPS, “Jumlah dan Persentase Penduduk Miskin, dan Garis Kemiskinan Menurut Kabupaten/Kota di Jawa Timur”, 2025, <a href="https://malangkota.bps.go.id/en/statistics-table/2/NjgjMg==/jumlah-dan-persentase-penduduk-miskin-dan-garis-kemiskinan-menurut-kabupaten-kota-di-jawa-timur.html" target="_blank" rel="noopener">halaman tabel BPS Kota Malang</a>.</p>
+</details>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script>
+const DATA = [
+  {"wilayah": "Kab. Pacitan", "jenis": "Kabupaten", "jumlah_miskin_ribu": "72.47", "persen_miskin": "12.97", "garis_kemiskinan": "386174"},
+  {"wilayah": "Kab. Ponorogo", "jenis": "Kabupaten", "jumlah_miskin_ribu": "77.93", "persen_miskin": "8.86", "garis_kemiskinan": "428183"},
+  {"wilayah": "Kab. Trenggalek", "jenis": "Kabupaten", "jumlah_miskin_ribu": "72.35", "persen_miskin": "10.29", "garis_kemiskinan": "450334"},
+  {"wilayah": "Kab. Tulungagung", "jenis": "Kabupaten", "jumlah_miskin_ribu": "63.17", "persen_miskin": "5.96", "garis_kemiskinan": "463364"},
+  {"wilayah": "Kab. Blitar", "jenis": "Kabupaten", "jumlah_miskin_ribu": "89.04", "persen_miskin": "7.57", "garis_kemiskinan": "417158"},
+  {"wilayah": "Kab. Kediri", "jenis": "Kabupaten", "jumlah_miskin_ribu": "157.47", "persen_miskin": "9.81", "garis_kemiskinan": "419486"},
+  {"wilayah": "Kab. Malang", "jenis": "Kabupaten", "jumlah_miskin_ribu": "235.63", "persen_miskin": "8.78", "garis_kemiskinan": "436153"},
+  {"wilayah": "Kab. Lumajang", "jenis": "Kabupaten", "jumlah_miskin_ribu": "90.64", "persen_miskin": "8.6", "garis_kemiskinan": "420165"},
+  {"wilayah": "Kab. Jember", "jenis": "Kabupaten", "jumlah_miskin_ribu": "216.76", "persen_miskin": "8.67", "garis_kemiskinan": "474903"},
+  {"wilayah": "Kab. Banyuwangi", "jenis": "Kabupaten", "jumlah_miskin_ribu": "100.13", "persen_miskin": "6.13", "garis_kemiskinan": "485012"},
+  {"wilayah": "Kab. Bondowoso", "jenis": "Kabupaten", "jumlah_miskin_ribu": "96.71", "persen_miskin": "12.2", "garis_kemiskinan": "526325"},
+  {"wilayah": "Kab. Situbondo", "jenis": "Kabupaten", "jumlah_miskin_ribu": "78.02", "persen_miskin": "11.17", "garis_kemiskinan": "428100"},
+  {"wilayah": "Kab. Probolinggo", "jenis": "Kabupaten", "jumlah_miskin_ribu": "196.26", "persen_miskin": "16.31", "garis_kemiskinan": "545221"},
+  {"wilayah": "Kab. Pasuruan", "jenis": "Kabupaten", "jumlah_miskin_ribu": "138.43", "persen_miskin": "8.21", "garis_kemiskinan": "464861"},
+  {"wilayah": "Kab. Sidoarjo", "jenis": "Kabupaten", "jumlah_miskin_ribu": "107.57", "persen_miskin": "4.4", "garis_kemiskinan": "617911"},
+  {"wilayah": "Kab. Mojokerto", "jenis": "Kabupaten", "jumlah_miskin_ribu": "102.67", "persen_miskin": "8.79", "garis_kemiskinan": "526397"},
+  {"wilayah": "Kab. Jombang", "jenis": "Kabupaten", "jumlah_miskin_ribu": "107.82", "persen_miskin": "8.36", "garis_kemiskinan": "532053"},
+  {"wilayah": "Kab. Nganjuk", "jenis": "Kabupaten", "jumlah_miskin_ribu": "107.3", "persen_miskin": "10.06", "garis_kemiskinan": "561807"},
+  {"wilayah": "Kab. Madiun", "jenis": "Kabupaten", "jumlah_miskin_ribu": "71.59", "persen_miskin": "10.4", "garis_kemiskinan": "476506"},
+  {"wilayah": "Kab. Magetan", "jenis": "Kabupaten", "jumlah_miskin_ribu": "58.38", "persen_miskin": "9.14", "garis_kemiskinan": "470409"},
+  {"wilayah": "Kab. Ngawi", "jenis": "Kabupaten", "jumlah_miskin_ribu": "114.9", "persen_miskin": "13.62", "garis_kemiskinan": "459551"},
+  {"wilayah": "Kab. Bojonegoro", "jenis": "Kabupaten", "jumlah_miskin_ribu": "144.9", "persen_miskin": "11.49", "garis_kemiskinan": "490299"},
+  {"wilayah": "Kab. Tuban", "jenis": "Kabupaten", "jumlah_miskin_ribu": "168.86", "persen_miskin": "14.13", "garis_kemiskinan": "504823"},
+  {"wilayah": "Kab. Lamongan", "jenis": "Kabupaten", "jumlah_miskin_ribu": "145.45", "persen_miskin": "12.03", "garis_kemiskinan": "543475"},
+  {"wilayah": "Kab. Gresik", "jenis": "Kabupaten", "jumlah_miskin_ribu": "138.55", "persen_miskin": "9.95", "garis_kemiskinan": "635154"},
+  {"wilayah": "Kab. Bangkalan", "jenis": "Kabupaten", "jumlah_miskin_ribu": "187.9", "persen_miskin": "18.25", "garis_kemiskinan": "566280"},
+  {"wilayah": "Kab. Sampang", "jenis": "Kabupaten", "jumlah_miskin_ribu": "213.98", "persen_miskin": "20.61", "garis_kemiskinan": "504557"},
+  {"wilayah": "Kab. Pamekasan", "jenis": "Kabupaten", "jumlah_miskin_ribu": "118.52", "persen_miskin": "12.77", "garis_kemiskinan": "482278"},
+  {"wilayah": "Kab. Sumenep", "jenis": "Kabupaten", "jumlah_miskin_ribu": "188.48", "persen_miskin": "17.02", "garis_kemiskinan": "521366"},
+  {"wilayah": "Kota Kediri", "jenis": "Kota", "jumlah_miskin_ribu": "17.93", "persen_miskin": "6.04", "garis_kemiskinan": "648506"},
+  {"wilayah": "Kota Blitar", "jenis": "Kota", "jumlah_miskin_ribu": "9.69", "persen_miskin": "6.6", "garis_kemiskinan": "625337"},
+  {"wilayah": "Kota Malang", "jenis": "Kota", "jumlah_miskin_ribu": "34.41", "persen_miskin": "3.85", "garis_kemiskinan": "737954"},
+  {"wilayah": "Kota Probolinggo", "jenis": "Kota", "jumlah_miskin_ribu": "14.11", "persen_miskin": "5.69", "garis_kemiskinan": "683244"},
+  {"wilayah": "Kota Pasuruan", "jenis": "Kota", "jumlah_miskin_ribu": "12.83", "persen_miskin": "6.18", "garis_kemiskinan": "588312"},
+  {"wilayah": "Kota Mojokerto", "jenis": "Kota", "jumlah_miskin_ribu": "6.77", "persen_miskin": "5.05", "garis_kemiskinan": "630959"},
+  {"wilayah": "Kota Madiun", "jenis": "Kota", "jumlah_miskin_ribu": "6.96", "persen_miskin": "3.89", "garis_kemiskinan": "666073"},
+  {"wilayah": "Kota Surabaya", "jenis": "Kota", "jumlah_miskin_ribu": "105.09", "persen_miskin": "3.56", "garis_kemiskinan": "775597"},
+  {"wilayah": "Kota Batu", "jenis": "Kota", "jumlah_miskin_ribu": "6.22", "persen_miskin": "2.86", "garis_kemiskinan": "671273"},
+  {"wilayah": "Jawa Timur", "jenis": "Provinsi", "jumlah_miskin_ribu": "3875.88", "persen_miskin": "9.5", "garis_kemiskinan": "558029"}
+];
+// Pengelola data kecil: hitungan (calc) dan gambar (draw) di bawah memakai objek ini.
+const dash = (() => {
+  const calcs = {}, draws = {};
+  const value = id => id === 'data2025' ? DATA : calcs[id].fn(...calcs[id].inputs.map(value));
+  const run = name => document.querySelectorAll(`[data-draw="${name}"]`).forEach(el => draws[name](el));
+  let w = innerWidth, t;
+  addEventListener('resize', () => { if (innerWidth === w) return; w = innerWidth; clearTimeout(t); t = setTimeout(() => Object.keys(draws).forEach(run), 120); });
+  return {
+    colors: ['var(--c1)', 'var(--c2)'],
+    data: id => ({status: 'ok', data: value(id)}),
+    calc: (id, o) => { calcs[id] = o; },
+    draw: (name, fn) => { if (fn) draws[name] = fn; run(name); }
+  };
+})();
+const S={ind:'persen',jen:'',urt:'d',cari:'',x:'jumlah'};
+const L={persen:'Persentase miskin',jumlah:'Jumlah penduduk miskin',garis:'Garis kemiskinan'};
+const A={jumlah:'Jumlah penduduk miskin (ribu)',garis:'Garis kemiskinan (ribu Rp)'};
+const nf=(v,d)=>Number(v).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+const F={persen:v=>nf(v,2)+'%',jumlah:v=>nf(v,1)+' rb',garis:v=>'Rp'+nf(v,0)+' rb'};
+const T={persen:v=>nf(v,0)+'%',jumlah:v=>nf(v,0),garis:v=>nf(v,0)};
+const C=j=>j==='Kota'?(dash.colors[1]||dash.colors[0]):dash.colors[0];
+document.querySelectorAll('.kj').forEach(e=>{e.style.setProperty('--k1',C('Kabupaten'));e.style.setProperty('--k2',C('Kota'))});
+
+dash.calc('daerah',{inputs:['data2025'],title:'Data per daerah',description:'Baris provinsi dipisahkan; garis kemiskinan dalam ribu rupiah.',
+fn:(baris)=>baris.filter(b=>b.jenis!=='Provinsi').map(b=>({wilayah:b.wilayah,jenis:b.jenis,jumlah:+b.jumlah_miskin_ribu,persen:+b.persen_miskin,garis:+b.garis_kemiskinan/1000}))});
+dash.calc('ringkas',{inputs:['data2025','daerah'],title:'Ringkasan dan korelasi',description:'Angka provinsi dari BPS; rata-rata sederhana dan korelasi Pearson dihitung antardaerah.',
+fn:(baris,d)=>{
+  const prov=baris.find(b=>b.jenis==='Provinsi');
+  if(!d||!d.length||!prov)return [];
+  const rata=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const kor=(a,b)=>{const p=rata(a),q=rata(b);let s=0,u=0,v=0;a.forEach((x,i)=>{s+=(x-p)*(b[i]-q);u+=(x-p)**2;v+=(b[i]-q)**2});return s/Math.sqrt(u*v)};
+  const bulat=(v,n)=>Number(v.toFixed(n));
+  const u=[...d].sort((a,b)=>b.persen-a.persen),z=u[u.length-1],m=[...d].sort((a,b)=>b.jumlah-a.jumlah)[0];
+  const k=d.filter(r=>r.jenis==='Kabupaten'),t=d.filter(r=>r.jenis==='Kota');
+  const madura=d.filter(r=>['Kab. Bangkalan','Kab. Sampang','Kab. Pamekasan','Kab. Sumenep'].includes(r.wilayah)).reduce((x,r)=>x+r.jumlah,0);
+  return [{prov_juta:bulat(+prov.jumlah_miskin_ribu/1000,2),prov_persen:+prov.persen_miskin,prov_garis:+prov.garis_kemiskinan,di_atas:d.filter(r=>r.persen>+prov.persen_miskin).length,
+    max:u[0].persen,max_nama:u[0].wilayah,min:z.persen,min_nama:z.wilayah,tiga:u.slice(0,3).map(r=>r.wilayah).join(', '),porsi_madura:bulat(madura/+prov.jumlah_miskin_ribu*100,1),
+    jml_max:bulat(m.jumlah*1000,0),jml_max_nama:m.wilayah,jml_max_persen:m.persen,rata_kab:bulat(rata(k.map(r=>r.persen)),2),rata_kota:bulat(rata(t.map(r=>r.persen)),2),
+    r_semua:bulat(kor(d.map(r=>r.persen),d.map(r=>r.garis)),2),r_kab:bulat(kor(k.map(r=>r.persen),k.map(r=>r.garis)),2)}];
+}});
+const put=(n,f)=>dash.draw(n,el=>{const r=dash.data('ringkas');el.textContent=r.status==='ok'&&r.data&&r.data[0]?f(r.data[0]):'—'});
+put('max',r=>F.persen(r.max));put('maxn',r=>r.max_nama);put('min',r=>F.persen(r.min));put('minn',r=>r.min_nama);put('top3',r=>r.tiga);
+put('juta',r=>nf(r.prov_juta,2)+' juta');put('provp',r=>F.persen(r.prov_persen));put('provg',r=>'Rp'+nf(r.prov_garis,0));put('atas',r=>nf(r.di_atas,0));
+put('mad',r=>nf(r.porsi_madura,1)+'%');put('jmln',r=>r.jml_max_nama);put('jml',r=>nf(r.jml_max,0));put('jmlp',r=>F.persen(r.jml_max_persen));
+put('rkab',r=>F.persen(r.rata_kab));put('rkota',r=>F.persen(r.rata_kota));put('r1',r=>nf(r.r_semua,2));put('r2',r=>nf(r.r_kab,2));
+
+function rows(el){const r=dash.data('daerah');el.replaceChildren();
+  if(r.status==='ok'&&r.data&&r.data.length)return r.data;
+  el.textContent=r.status==='error'?'Data gagal dimuat.':'—';return null}
+function tipper(el){const t=document.createElement('div');t.className='tip';t.style.display='none';el.append(t);
+  return s=>s.on('pointerenter pointermove',(e,d)=>{t.textContent=`${d.wilayah}\nPersentase: ${F.persen(d.persen)}\nJumlah: ${nf(d.jumlah*1000,0)} orang\nGaris kemiskinan: Rp${nf(d.garis*1000,0)}`;t.style.display='block';
+    const [x,y]=d3.pointer(e,el),w=t.offsetWidth,h=t.offsetHeight;t.style.left=Math.max(0,Math.min(x+12,el.clientWidth-w))+'px';t.style.top=(y+h+14>el.clientHeight?Math.max(0,y-h-10):y+14)+'px'})
+   .on('pointerleave',()=>{t.style.display='none'})}
+const hit=d=>S.cari!==''&&d.wilayah.toLowerCase().includes(S.cari.toLowerCase());
+const op=(d,all)=>!all.some(hit)||hit(d)?1:.22;
+const svgIn=(el,w,h,label)=>d3.select(el).append('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('width',w).attr('height',h).attr('role','img').attr('aria-label',label);
+
+dash.draw('rank',el=>{const a=rows(el);if(!a)return;
+  const k=S.ind,d=a.filter(r=>!S.jen||r.jenis===S.jen).sort((x,y)=>S.urt==='d'?y[k]-x[k]:x[k]-y[k]);
+  const W=el.clientWidth,bh=22,H=d.length*bh+6;el.style.minHeight=H+'px';
+  const v=svgIn(el,W,H,`Peringkat ${d.length} daerah menurut ${L[k]}. Paling atas ${d[0].wilayah}, ${F[k](d[0][k])}.`);
+  const g=v.selectAll('g').data(d).join('g').attr('transform',(r,i)=>`translate(0,${i*bh})`).attr('opacity',r=>op(r,d));
+  g.append('rect').attr('width',W).attr('height',bh).attr('fill','transparent');
+  const n=g.append('text').attr('y',15).attr('class',r=>hit(r)?'on':null).text((r,i)=>`${i+1}. ${r.wilayah}`);
+  const l=d3.max(n.nodes(),e=>e.getComputedTextLength())+10;
+  const m=g.append('text').attr('y',15).text(r=>F[k](r[k]));
+  const mr=d3.max(m.nodes(),e=>e.getComputedTextLength())+8;
+  const x=d3.scaleLinear([0,d3.max(a,r=>r[k])],[0,Math.max(20,W-l-mr)]);
+  g.append('rect').attr('x',l).attr('y',4).attr('height',14).attr('rx',2).attr('width',r=>x(r[k])).style('fill',r=>C(r.jenis));
+  m.attr('x',r=>l+x(r[k])+6);tipper(el)(g)});
+
+function xaxis(v,x,y,W,f){const t=x.ticks(Math.max(3,Math.floor(W/90)));const g=v.append('g').selectAll('g').data(t).join('g').attr('transform',d=>`translate(${x(d)},0)`);
+  g.append('line').attr('y1',8).attr('y2',y).style('stroke','var(--cds-chart-grid)');g.append('text').attr('y',y+16).attr('text-anchor','middle').text(f)}
+dash.draw('strip',el=>{const a=rows(el);if(!a)return;const k=S.ind,W=el.clientWidth,H=220,B=190;
+  const v=svgIn(el,W,H,`Sebaran ${L[k]} untuk kabupaten dan kota.`);
+  const x=d3.scaleLinear([0,d3.max(a,r=>r[k])],[14,W-20]).nice();xaxis(v,x,B,W,T[k]);
+  ['Kabupaten','Kota'].forEach((j,i)=>{const s=a.filter(r=>r.jenis===j),y=62+i*88,m=d3.mean(s,r=>r[k]);
+    v.append('text').attr('class','on').attr('x',14).attr('y',y-32).text(`${j}: rata-rata ${F[k](m)}`);
+    tipper(el)(v.append('g').selectAll('circle').data(s).join('circle').attr('cx',r=>x(r[k])).attr('cy',(r,q)=>y+((q*7)%5-2)*6).attr('r',5).attr('opacity',r=>op(r,a)*.8).style('fill',C(j)));
+    v.append('line').attr('x1',x(m)).attr('x2',x(m)).attr('y1',y-22).attr('y2',y+22).style('stroke','var(--color-fg)').attr('stroke-width',2).attr('pointer-events','none')})});
+
+dash.draw('scat',el=>{const a=rows(el);if(!a)return;const k=S.x,W=el.clientWidth,H=320,l=40,B=272;
+  const v=svgIn(el,W,H,`Diagram pencar ${L[k]} dan persentase penduduk miskin.`);
+  const x=d3.scaleLinear(k==='garis'?d3.extent(a,r=>r[k]):[0,d3.max(a,r=>r[k])],[l+8,W-16]).nice(),y=d3.scaleLinear([0,d3.max(a,r=>r.persen)],[B,18]).nice();
+  xaxis(v,x,B,W,T[k]);
+  const g=v.append('g').selectAll('g').data(y.ticks(5)).join('g').attr('transform',d=>`translate(0,${y(d)})`);
+  g.append('line').attr('x1',l).attr('x2',W-8).style('stroke','var(--cds-chart-grid)');g.append('text').attr('x',l-6).attr('y',4).attr('text-anchor','end').text(T.persen);
+  v.append('text').attr('x',(l+W)/2).attr('y',H-8).attr('text-anchor','middle').text(A[k]);
+  v.append('text').attr('x',2).attr('y',10).text('Penduduk miskin');
+  tipper(el)(v.append('g').selectAll('circle').data(a).join('circle').attr('cx',r=>x(r[k])).attr('cy',r=>y(r.persen)).attr('r',5.5).attr('opacity',r=>op(r,a)*.85).style('fill',r=>C(r.jenis)));
+  const by=c=>[...a].sort((p,q)=>q[c]-p[c]),top=[...by('persen').slice(0,3),...(k==='jumlah'?by('jumlah').slice(0,1):[])],lab=a.some(hit)?a.filter(hit).slice(0,4):top;
+  const tx=v.append('g').selectAll('text').data(lab).join('text').attr('class','on').attr('pointer-events','none').text(r=>r.wilayah),pakai=[];
+  tx.each(function(r){const w=this.getComputedTextLength(),cx=x(r[k]),cy=y(r.persen);
+    const c=[[cx+9,cy+4],[cx-9-w,cy+4],[Math.min(cx-w/2,W-w),cy-10],[Math.min(cx-w/2,W-w),cy+18],[cx-w,cy+18],[cx-w,cy-10]].filter(p=>p[0]>=l&&p[0]+w<=W);
+    const p=c.find(p=>!pakai.some(q=>p[0]<q[0]+q[2]+4&&q[0]<p[0]+w+4&&Math.abs(p[1]-q[1])<13)&&!a.some(o=>{const ox=x(o[k]),oy=y(o.persen);return o!==r&&ox>p[0]-6&&ox<p[0]+w+6&&oy>p[1]-15&&oy<p[1]+6}))||c.find(p=>!pakai.some(q=>p[0]<q[0]+q[2]+4&&q[0]<p[0]+w+4&&Math.abs(p[1]-q[1])<13))||c[0];
+    if(!p){this.remove();return}pakai.push([p[0],p[1],w]);d3.select(this).attr('x',p[0]).attr('y',p[1])})});
+
+dash.draw('tbl',el=>{const r=dash.data('data2025');el.replaceChildren();if(r.status!=='ok')return;
+  r.data.forEach(b=>{const tr=document.createElement('tr');[b.wilayah,b.jenis,nf(b.jumlah_miskin_ribu,2),nf(b.persen_miskin,2),nf(b.garis_kemiskinan,0)].forEach(t=>{const c=document.createElement('td');c.textContent=t;tr.append(c)});el.append(tr)})});
+
+const bind=(id,ev,key,ds)=>document.querySelectorAll(id).forEach(e=>{e.value=S[key];e.addEventListener(ev,()=>{S[key]=e.value.trim();ds.forEach(n=>dash.draw(n))})});
+bind('#s-ind','change','ind',['rank','strip']);bind('#s-jen','change','jen',['rank']);bind('#s-urt','change','urt',['rank']);bind('#s-cari','input','cari',['rank','strip','scat']);bind('#s-x','change','x',['scat']);
+</script>
+</body>
+</html>
